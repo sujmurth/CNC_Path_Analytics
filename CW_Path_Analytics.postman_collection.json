@@ -1,0 +1,429 @@
+{
+  "info": {
+    "_postman_id": "c1aad8b8-f008-4521-be83-c02f2e410429",
+    "name": "CW_Path_Analytics",
+    "description": "This postman collection provides the API requests and examples for the North Bound API supported by the CNC-CAT Application. Any OSS integration can use these APIs.All these APIs are accessible via Crossword API Gateway in the CNC CAT Application. Thee JWT Token authentication is required to access these APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "7158683",
+    "_collection_link": "https://go.postman.co/collection/7158683-c1aad8b8-f008-4521-be83-c02f2e410429?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "CW Authentication",
+      "item": [
+        {
+          "name": "cw-api-get-ticket-step1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.globals.set(\"cat.cw.api.ticket\", \"\");",
+                  "pm.globals.set(\"cat.cw.api.jwt\", \"\");"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201,202]);",
+                  "});",
+                  "",
+                  "pm.globals.set(\"cat.cw.api.ticket\", pm.response.text());",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "name": "Content-Type",
+                "type": "text",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Accept",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "username={{cat.cw.user}}&password={{cat.cw.password}}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://{{cat.cw.host}}:{{cat.cw.port}}/crosswork/sso/v1/tickets",
+              "protocol": "https",
+              "host": [
+                "{{cat.cw.host}}"
+              ],
+              "port": "{{cat.cw.port}}",
+              "path": [
+                "crosswork",
+                "sso",
+                "v1",
+                "tickets"
+              ]
+            },
+            "description": "this is the first step in getting the JWT token for API authentication to get the TGT ticket which will be used in step2"
+          },
+          "response": []
+        },
+        {
+          "name": "cw-api-get-jwt-step2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200,201,202]);",
+                  "});",
+                  "",
+                  "pm.globals.set(\"cat.cw.api.jwt\", pm.response.text());",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "name": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "service=https://{{cat.cw.host}}:{{cat.cw.port}}/app-dashboard",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://{{cat.cw.host}}:{{cat.cw.port}}/crosswork/sso/v1/tickets/{{cat.cw.api.ticket}}",
+              "protocol": "https",
+              "host": [
+                "{{cat.cw.host}}"
+              ],
+              "port": "{{cat.cw.port}}",
+              "path": [
+                "crosswork",
+                "sso",
+                "v1",
+                "tickets",
+                "{{cat.cw.api.ticket}}"
+              ]
+            },
+            "description": "this is the second and final step to get the JWT token for API authentication. The JWT token obtained with this API will be used as a bearer token in the authentication header in API calls."
+          },
+          "response": []
+        }
+      ],
+      "description": "two requests have to be made to get the JWT token (bearer) required for any crosswork API access via API Gateway (Tyk)\n\nTo get the JWT token\n\n1. change the collection level variables for the host, port, user and password for a specific target crosswork server.\n2. invoke a step1 request to get the ticket\n3. invoke the step2 request to get the jwt token which needs the ticket (stored in a variable) obtained in step 1",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Path_Analytics",
+      "item": [
+        {
+          "name": "Register_Path_IPv6",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n        \"SrcRouterId\": \"2001:0:109::1\",\n        \"DestRouterId\": \"2001:0:101::1\",\n        \"Color\": 128\n } \n\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://{{cat.cw.host}}:{{cat.cw.port}}/crosswork/path_analytics/v1/pathmonitor",
+              "protocol": "https",
+              "host": [
+                "{{cat.cw.host}}"
+              ],
+              "port": "{{cat.cw.port}}",
+              "path": [
+                "crosswork",
+                "path_analytics",
+                "v1",
+                "pathmonitor"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register_Path _IPv4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n        \"SrcRouterId\": \"1.1.1.101\",\n        \"DestRouterId\": \"1.1.1.108\",\n        \"Color\": 129\n } \n\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://{{cat.cw.host}}:{{cat.cw.port}}/crosswork/path_analytics/v1/pathmonitor",
+              "protocol": "https",
+              "host": [
+                "{{cat.cw.host}}"
+              ],
+              "port": "{{cat.cw.port}}",
+              "path": [
+                "crosswork",
+                "path_analytics",
+                "v1",
+                "pathmonitor"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get_Registrations",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://{{cat.cw.host}}:{{cat.cw.port}}/crosswork/path_analytics/v1/pathmonitor",
+              "protocol": "https",
+              "host": [
+                "{{cat.cw.host}}"
+              ],
+              "port": "{{cat.cw.port}}",
+              "path": [
+                "crosswork",
+                "path_analytics",
+                "v1",
+                "pathmonitor"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get_Registrations_Limit",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://{{cat.cw.host}}:{{cat.cw.port}}/crosswork/path_analytics/v1/pathmonitor?page=2&limit=5",
+              "protocol": "https",
+              "host": [
+                "{{cat.cw.host}}"
+              ],
+              "port": "{{cat.cw.port}}",
+              "path": [
+                "crosswork",
+                "path_analytics",
+                "v1",
+                "pathmonitor"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UnRegister_Path",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n        \"SrcRouterId\": \"2001:0:109::1\",\n        \"DestRouterId\": \"2001:0:101::1\",\n        \"Color\": 128\n } \n\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://{{cat.cw.host}}:{{cat.cw.port}}/crosswork/path_analytics/v1/pathmonitor",
+              "protocol": "https",
+              "host": [
+                "{{cat.cw.host}}"
+              ],
+              "port": "{{cat.cw.port}}",
+              "path": [
+                "crosswork",
+                "path_analytics",
+                "v1",
+                "pathmonitor"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{cat.cw.api.jwt}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "cat.cw.host",
+      "value": "your-cncserver-ip"
+    },
+    {
+      "key": "cat.cw.port",
+      "value": "30603"
+    },
+    {
+      "key": "cat.cw.user",
+      "value": "your-username"
+    },
+    {
+      "key": "cat.cw.password",
+      "value": "your-password"
+    }
+  ]
+}
